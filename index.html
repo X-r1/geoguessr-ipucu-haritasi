@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoGuessr ipucu haritası</title>
+<meta name="claude:search" content="GeoGuessr için Türkçe ipucu aracı. Elektrik direği, yol çizgisi, plaka, yol kenarı dubası, tabela ve alfabe çizimlerinden görüleni seçince uyan ülkeler mavi dünya haritasında beyaz parlar. Ülkeye tıklayınca bütün ipuçları açılır. GeoGuessr meta haritası, ülke bulucu, country finder.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08183a);--ink:light-dark(#0c1a36,#eef4ff);--soft:light-dark(#4a5a7a,#a9bbdd);--line:light-dark(#d3dcec,#23407a);--tile:light-dark(#eef3fb,#10275a);--on:light-dark(#0b3f9c,#fff);--onink:light-dark(#fff,#08183a);
+--sea:light-dark(#0d48ad,#051129);--land:light-dark(#1c5bc4,#0c2149);--have:light-dark(#4c86de,#1f4a91);--edge:light-dark(#0d48ad,#051129);--rare:light-dark(#a9cdfb,#86b2f2);--red:#e3172f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr);height:100%}
+#panel{display:flex;flex-direction:column;min-height:0}
+header{padding:18px 20px 10px}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+header p{margin:8px 0 0;color:var(--soft)}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px 20px 14px;border-bottom:1px solid var(--line)}
+#tabs button{min-height:44px;padding:4px 13px 2px;border:0;border-radius:6px;background:var(--tile);font-weight:600}
+#tabs button[aria-selected=true]{background:var(--on);color:var(--onink)}
+#tabs i{display:inline-block;margin-left:6px;min-width:20px;padding:1px 5px 0;border-radius:10px;background:var(--red);color:#fff;font-style:normal;font-size:13px;text-align:center}
+#opts{flex:1;overflow-y:auto;padding:4px 20px 24px}
+h2{margin:18px 0 10px;font-size:19px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{display:flex;flex-direction:column;padding:0 0 8px;border:0;border-radius:8px;background:var(--tile);text-align:left;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);line-height:1.2;font-size:14px}
+.opt .pic{display:grid;place-items:center;height:78px;background:#c3d6ee;width:100%}
+.tall .pic{height:112px}
+.opt svg{display:block;height:100%;width:100%}
+.pic:has(.glyph){background:#1250b8}
+.glyph{color:#fff;font:600 32px/1 Overpass,"Noto Sans","Segoe UI",sans-serif}
+.opt b{font-weight:600;padding:8px 9px 0}
+.opt small{padding:3px 9px 0;margin-top:auto;font-size:13px;color:var(--soft)}
+.opt[aria-pressed=true]{background:var(--on);color:var(--onink);box-shadow:0 0 0 3px var(--on)}
+.opt[aria-pressed=true] small{color:inherit}
+.opt.zero:not([aria-pressed=true]) .pic{opacity:.35}
+#live{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#stage{display:grid;grid-template-rows:minmax(0,1fr) min(250px,38vh);background:var(--sea);color:#fff;min-height:0}
+#map{position:relative;overflow:hidden}
+#map>svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.c{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
+.c.have{fill:var(--have);cursor:pointer}
+.c.have:hover{stroke:#fff;stroke-width:1.5}
+.c.rare{fill:var(--rare)}.c.hit{fill:#fff}
+.halo{fill:none;stroke:#fff;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.c.sel{fill:var(--red);stroke:#fff;stroke-width:1.5}
+.tools{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}
+.tools button,.bar button{min-height:44px;min-width:44px;border:0;border-radius:6px;background:#fff;color:#0c1a36;font-weight:600;padding:4px 12px 2px}
+.tools button:nth-child(-n+2){font-size:24px;line-height:1}
+#find{position:absolute;left:14px;top:14px;width:min(230px,50%);height:44px;border:0;border-radius:6px;padding:2px 12px 0;background:#fff;color:#0c1a36;font-size:16px}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#0c1a36;padding:5px 10px 3px;border-radius:5px;font-weight:600;font-size:15px;white-space:nowrap}
+#card{position:absolute;left:14px;bottom:14px;width:min(370px,calc(100% - 28px));max-height:calc(100% - 84px);overflow:auto;background:var(--bg);color:var(--ink);border-radius:10px;padding:16px 18px}
+#card h2{margin:0 48px 2px 0;font-size:24px;line-height:1.1}
+#card>p{margin:0 0 8px;color:var(--soft)}
+#card button{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
+dl{margin:0}dt{font-weight:800;font-size:15px;margin-top:9px}dd{margin:0;font-size:15px}
+dd mark{background:var(--on);color:var(--onink);border-radius:4px;padding:2px 6px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+dd span{color:var(--soft)}
+[hidden]{display:none!important}
+#result{padding:14px 20px 16px;background:var(--bg);color:var(--ink);overflow-y:auto}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar strong{font-size:24px;line-height:1.1;font-weight:800;margin-right:auto}
+.bar button{background:var(--tile);color:inherit}
+.bar button:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:44px;border:0;border-radius:6px;padding:4px 12px 2px;background:var(--on);color:var(--onink);font-weight:600;font-size:15px}
+.chips button.rare{background:var(--tile);color:inherit;box-shadow:inset 0 0 0 1px var(--line)}
+.chips button.near{background:none;color:inherit;box-shadow:inset 0 0 0 1px var(--line);font-weight:400;text-align:left;line-height:1.15}
+.note{margin:12px 0 0;color:var(--soft);font-size:15px}
+#picked{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+#picked button{min-height:44px;border:0;border-radius:6px;background:var(--red);color:#fff;padding:4px 12px 2px;font-weight:600;font-size:15px}
+details{margin-top:26px;color:var(--soft);font-size:15px}
+summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
+details a{color:inherit}
+@media(max-width:860px){
+html,body{height:auto}
+main{display:flex;flex-direction:column;height:auto}
+#stage{display:contents}
+#map{order:1;position:sticky;top:0;z-index:2;height:42vh;min-height:270px;background:var(--sea);color:#fff}
+#result{order:2;border-bottom:1px solid var(--line);padding:12px 16px 14px}
+#panel{order:3}
+header{padding:16px 16px 8px}h1{font-size:28px}
+#tabs{padding:6px 16px 12px}
+#opts{overflow:visible;padding:0 16px 40px}
+.chips.more{max-height:150px;overflow-y:auto}
+#card{z-index:3}
+.tools{top:auto;bottom:10px;left:16px;right:16px;flex-direction:row}
+.tools button:nth-child(n+3){flex:1}
+#find{left:16px;top:10px;width:calc(100% - 32px)}
+#card{left:8px;bottom:8px;width:calc(100% - 16px);max-height:calc(100% - 16px)}
+}
+@media(min-width:560px) and (max-width:860px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head>
+<body>
+<main>
+<section id="panel" aria-label="İpuçları">
+<header><h1>GeoGuessr ipucu haritası</h1><p>Gördüğünü seç, uyan ülkeler haritada parlasın.</p></header>
+<div id="tabs" role="tablist" aria-label="İpucu türleri"></div>
+<div id="opts" role="tabpanel" aria-label="İpucu seçenekleri"></div>
+</section>
+<section id="stage">
+<div id="map">
+<svg id="world" role="img" aria-label="Dünya haritası"></svg>
+<input id="find" type="search" list="names" placeholder="Ülke ara" aria-label="Ülke ara" autocomplete="off"><datalist id="names"></datalist>
+<div class="tools"><button id="in" aria-label="Yakınlaştır">+</button><button id="out" aria-label="Uzaklaştır">−</button><button id="fit">Eşleşenler</button><button id="all">Dünya</button></div>
+<div id="tip" hidden></div><div id="card" hidden></div>
+</div>
+<div id="result"></div><p id="live" aria-live="polite"></p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="match.js"></script>
+<script src="art.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="world.js"></script>
+<script src="app.js"></script>
+</body></html>
