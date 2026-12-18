@@ -2,13 +2,15 @@
 
 Gördüğün ipuçlarını seç, uyan ülkeler dünya haritasında parlasın.
 
+**Aç ve kullan: https://x-r1.github.io/geoguessr-ipucu-haritasi/**
+
 120 ülke ve bölge, 11 ipucu grubu: trafik yönü, orta çizgi, kenar çizgisi, plaka, elektrik direği, yol kenarı dubası, uyarı levhası, viraj oku, dur levhası, alfabe ve Google aracı.
 
 Antrenman ve öğrenme içindir. Dereceli maçta kullanma.
 
 ## Çalıştırma
 
-Kurulum yok. Depoyu indir (**Code → Download ZIP**), ZIP’ten çıkar ve `index.html` dosyasını tarayıcıda aç. D3, TopoJSON ve yazı tipi internetten yüklendiği için bağlantı gerekir.
+Kurulum yok, yukarıdaki bağlantıdan açılır. Kendi bilgisayarında çalıştırmak için depoyu indir (**Code → Download ZIP**), ZIP’ten çıkar ve `index.html` dosyasını tarayıcıda aç. D3, TopoJSON ve yazı tipi internetten yüklendiği için bağlantı gerekir.
 
 ## Nasıl eşleştiriyor?
 
